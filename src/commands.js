@@ -1,24 +1,41 @@
-// Your bot's behaviour. Add commands here; grammY's docs (grammy.dev) cover
-// keyboards, sessions, files, inline queries and everything else.
 
-import { InlineKeyboard } from "grammy"
+const GROUP_ID = -1005844830588
 
 export function registerCommands(bot) {
-  bot.command("start", (ctx) =>
-    ctx.reply(`Hi ${ctx.from?.first_name ?? "there"}. I am alive and hosted on FadeHost. Send /help to see what I can do.`, {
-      reply_markup: new InlineKeyboard().text("Ping me", "ping"),
-    }),
-  )
+  // Бот работает только в разрешённой группе
+  bot.use(async (ctx, next) => {
+    if (ctx.chat?.id !== GROUP_ID) return
+    await next()
+  })
 
-  bot.command("help", (ctx) =>
-    ctx.reply(["Commands:", "/start  say hello", "/help   this list", "/ping   check I am awake", "/id     show chat and user ids", "", "Send me any text and I echo it back."].join("\n")),
-  )
+  bot.command("start", async (ctx) => {
+    await ctx.reply(
+      "Добро пожаловать в Oxide Logax!\n\nБот управления игровым сообществом."
+    )
+  })
 
-  bot.command("ping", (ctx) => ctx.reply("pong"))
+  bot.command("help", async (ctx) => {
+    await ctx.reply(
+      "OXIDE LOGAX — команды\n\n" +
+      "/start — запуск бота\n" +
+      "/help — список команд\n" +
+      "/id — ID группы и пользователя\n" +
+      "/reg ID — регистрация\n" +
+      "/unreg ID — отвязка аккаунта\n" +
+      "/info — информация об игроке\n" +
+      "/online — игровой онлайн\n" +
+      "/ban — бан\n" +
+      "/kick — кик\n" +
+      "/mute — мут\n\n" +
+      "Игровые команды будут подключены после создания базы данных и API."
+    )
+  })
 
-  bot.command("id", (ctx) => ctx.reply(`Chat id: ${ctx.chat.id}\nYour id: ${ctx.from?.id ?? "unknown"}`))
+  bot.command("id", async (ctx) => {
+    await ctx.reply(
+      `Chat ID: ${ctx.chat.id}\nUser ID: ${ctx.from?.id ?? "unknown"}`
+    )
+  })
 
-  bot.callbackQuery("ping", (ctx) => ctx.answerCallbackQuery({ text: "pong" }))
-
-  bot.on("message:text", (ctx) => ctx.reply(ctx.message.text))
+  bot.command("ping", (ctx) => ctx.reply("Oxide Logax работает!"))
 }
